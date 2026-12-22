@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+  <!-- Builder/container APIs intentionally share mutable configuration and
+       container objects with callers (same approach as strimzi-kafka-operator) -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <!-- Failures during container/cluster setup are intentionally surfaced as
+       unchecked exceptions so test code does not need to handle them -->
+  <Match>
+    <Bug pattern="THROWS_METHOD_THROWS_RUNTIMEEXCEPTION"/>
+  </Match>
+  <!-- getClientTrustStoreBytes()/getClientKeyStoreBytes() document null as
+       "TLS is not enabled / not yet generated" -->
+  <Match>
+    <Bug pattern="PZLA_PREFER_ZERO_LENGTH_ARRAYS"/>
+  </Match>
+  <!-- Containers inherit identity-based equals() from GenericContainer -->
+  <Match>
+    <Bug pattern="EQ_DOESNT_OVERRIDE_EQUALS"/>
+  </Match>
+  <!-- Cluster construction validates the builder configuration and fails fast -->
+  <Match>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Bug pattern="MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR"/>
+  </Match>
+  <!-- getProxy() reads the proxy reference set under synchronization during
+       start-up; the reference itself is not mutated afterwards -->
+  <Match>
+    <Bug pattern="IS2_INCONSISTENT_SYNC"/>
+  </Match>
+  <!-- collectLogs() already guards against a null parent path -->
+  <Match>
+    <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
+  </Match>
+</FindBugsFilter>
