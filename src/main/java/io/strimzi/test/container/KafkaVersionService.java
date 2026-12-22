@@ -10,10 +10,12 @@ import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -111,6 +113,23 @@ class KafkaVersionService {
         @Override
         public int compareTo(KafkaVersion o) {
             return compareVersions(this.version, o.version);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            KafkaVersion that = (KafkaVersion) o;
+            return Objects.equals(version, that.version);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(version);
         }
 
         /**
@@ -296,8 +315,8 @@ class KafkaVersionService {
      * Resolve the logical version to an actual version
      */
     private void resolveAndParse() {
-        try {
-            final JsonNode rootNode = new ObjectMapper().readValue(KafkaVersionService.class.getResourceAsStream("/kafka_versions.json"), JsonNode.class);
+        try (InputStream inputStream = KafkaVersionService.class.getResourceAsStream("/kafka_versions.json")) {
+            final JsonNode rootNode = new ObjectMapper().readValue(inputStream, JsonNode.class);
 
             for (Iterator<Map.Entry<String, JsonNode>> iter = rootNode.get("kafkaVersions").fields(); iter.hasNext(); ) {
                 Map.Entry<String, JsonNode> fields = iter.next();

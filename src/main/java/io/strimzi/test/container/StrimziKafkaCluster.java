@@ -135,9 +135,7 @@ public class StrimziKafkaCluster implements KafkaContainer {
         // we have to configure quorum voters but also we simplify process because we use network aliases (i.e., broker-<id>)
         this.configureQuorumVoters(additionalKafkaConfiguration);
 
-        if (additionalKafkaConfiguration != null) {
-            defaultKafkaConfigurationForMultiNode.putAll(additionalKafkaConfiguration);
-        }
+        defaultKafkaConfigurationForMultiNode.putAll(additionalKafkaConfiguration);
 
         if (this.useDedicatedRoles) {
             prepareDedicatedRolesCluster(defaultKafkaConfigurationForMultiNode, kafkaVersion);

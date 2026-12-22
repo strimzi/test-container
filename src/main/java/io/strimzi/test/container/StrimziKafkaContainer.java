@@ -102,14 +102,14 @@ public class StrimziKafkaContainer extends GenericContainer<StrimziKafkaContaine
 
     // instance attributes
     private int kafkaExposedPort;
-    private int controllerExposedPort;
+    private volatile int controllerExposedPort;
     private Map<String, String> kafkaConfigurationMap;
     private Integer nodeId;
     private String kafkaVersion;
     private Function<StrimziKafkaContainer, String> bootstrapServersProvider = c -> String.format("%s://%s:%s", getClientListenerProtocol(), getHost(), this.kafkaExposedPort);
     private String clusterId;
     private KafkaNodeRole nodeRole = KafkaNodeRole.COMBINED;
-    private int fixedExposedPort;
+    private volatile int fixedExposedPort;
 
     // proxy attributes
     private ToxiproxyContainer proxyContainer;
@@ -119,7 +119,7 @@ public class StrimziKafkaContainer extends GenericContainer<StrimziKafkaContaine
     protected List<Listener> listeners = new ArrayList<>();
 
     // OAuth fields
-    private boolean oauthEnabled;
+    private volatile boolean oauthEnabled;
     private String realm;
     private String clientId;
     private String clientSecret;
@@ -469,7 +469,7 @@ public class StrimziKafkaContainer extends GenericContainer<StrimziKafkaContaine
             //  We can replace this with single inter-broker listener since the alias is the same
             //  regardless of the number of networks.
             // https://github.com/strimzi/test-container/issues/192
-            for (ContainerNetwork network : networks) {
+            for (int i = 0; i < networks.size(); i++) {
                 String advertisedName = Listener.INTER_BROKER_PREFIX + listenerNumber;
                 advertisedListeners.append(",")
                     .append(advertisedName)
