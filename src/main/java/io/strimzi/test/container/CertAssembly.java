@@ -56,6 +56,7 @@ import java.util.Collection;
 class CertAssembly {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CertAssembly.class);
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     /**
      * Path to the broker keystore inside the container.
@@ -108,9 +109,8 @@ class CertAssembly {
     }
 
     private static String generatePassword() {
-        final SecureRandom random = new SecureRandom();
         final byte[] bytes = new byte[16];
-        random.nextBytes(bytes);
+        SECURE_RANDOM.nextBytes(bytes);
         final StringBuilder sb = new StringBuilder();
         for (byte b : bytes) {
             sb.append(String.format("%02x", b));
